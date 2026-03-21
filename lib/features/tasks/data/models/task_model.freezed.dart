@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TaskModel {
 
- int? get userId; int? get id; String? get title; String? get body; bool get completed;
+ int? get userId; int? get id; String? get title; bool get completed;/// API supports add/delete todo but while fetching again, it always bring all todos irreapective of our changes.
+/// So we need to maintain the state of the todo in the local database. We don't need it if our backend data actually
+/// changes when we perform add/delete operations.
+ bool get isSynced; bool get isDeleted;
 /// Create a copy of TaskModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +31,16 @@ $TaskModelCopyWith<TaskModel> get copyWith => _$TaskModelCopyWithImpl<TaskModel>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskModel&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.completed, completed) || other.completed == completed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskModel&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.isSynced, isSynced) || other.isSynced == isSynced)&&(identical(other.isDeleted, isDeleted) || other.isDeleted == isDeleted));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,userId,id,title,body,completed);
+int get hashCode => Object.hash(runtimeType,userId,id,title,completed,isSynced,isDeleted);
 
 @override
 String toString() {
-  return 'TaskModel(userId: $userId, id: $id, title: $title, body: $body, completed: $completed)';
+  return 'TaskModel(userId: $userId, id: $id, title: $title, completed: $completed, isSynced: $isSynced, isDeleted: $isDeleted)';
 }
 
 
@@ -48,7 +51,7 @@ abstract mixin class $TaskModelCopyWith<$Res>  {
   factory $TaskModelCopyWith(TaskModel value, $Res Function(TaskModel) _then) = _$TaskModelCopyWithImpl;
 @useResult
 $Res call({
- int? userId, int? id, String? title, String? body, bool completed
+ int? userId, int? id, String? title, bool completed, bool isSynced, bool isDeleted
 });
 
 
@@ -65,13 +68,14 @@ class _$TaskModelCopyWithImpl<$Res>
 
 /// Create a copy of TaskModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = freezed,Object? id = freezed,Object? title = freezed,Object? body = freezed,Object? completed = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = freezed,Object? id = freezed,Object? title = freezed,Object? completed = null,Object? isSynced = null,Object? isDeleted = null,}) {
   return _then(_self.copyWith(
 userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,body: freezed == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String?,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
+as bool,isSynced: null == isSynced ? _self.isSynced : isSynced // ignore: cast_nullable_to_non_nullable
+as bool,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -157,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? userId,  int? id,  String? title,  String? body,  bool completed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? userId,  int? id,  String? title,  bool completed,  bool isSynced,  bool isDeleted)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TaskModel() when $default != null:
-return $default(_that.userId,_that.id,_that.title,_that.body,_that.completed);case _:
+return $default(_that.userId,_that.id,_that.title,_that.completed,_that.isSynced,_that.isDeleted);case _:
   return orElse();
 
 }
@@ -178,10 +182,10 @@ return $default(_that.userId,_that.id,_that.title,_that.body,_that.completed);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? userId,  int? id,  String? title,  String? body,  bool completed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? userId,  int? id,  String? title,  bool completed,  bool isSynced,  bool isDeleted)  $default,) {final _that = this;
 switch (_that) {
 case _TaskModel():
-return $default(_that.userId,_that.id,_that.title,_that.body,_that.completed);case _:
+return $default(_that.userId,_that.id,_that.title,_that.completed,_that.isSynced,_that.isDeleted);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +202,10 @@ return $default(_that.userId,_that.id,_that.title,_that.body,_that.completed);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? userId,  int? id,  String? title,  String? body,  bool completed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? userId,  int? id,  String? title,  bool completed,  bool isSynced,  bool isDeleted)?  $default,) {final _that = this;
 switch (_that) {
 case _TaskModel() when $default != null:
-return $default(_that.userId,_that.id,_that.title,_that.body,_that.completed);case _:
+return $default(_that.userId,_that.id,_that.title,_that.completed,_that.isSynced,_that.isDeleted);case _:
   return null;
 
 }
@@ -213,14 +217,18 @@ return $default(_that.userId,_that.id,_that.title,_that.body,_that.completed);ca
 @JsonSerializable()
 
 class _TaskModel implements TaskModel {
-  const _TaskModel({this.userId, this.id, this.title, this.body, this.completed = false});
+  const _TaskModel({this.userId, this.id, this.title, this.completed = false, this.isSynced = false, this.isDeleted = false});
   factory _TaskModel.fromJson(Map<String, dynamic> json) => _$TaskModelFromJson(json);
 
 @override final  int? userId;
 @override final  int? id;
 @override final  String? title;
-@override final  String? body;
 @override@JsonKey() final  bool completed;
+/// API supports add/delete todo but while fetching again, it always bring all todos irreapective of our changes.
+/// So we need to maintain the state of the todo in the local database. We don't need it if our backend data actually
+/// changes when we perform add/delete operations.
+@override@JsonKey() final  bool isSynced;
+@override@JsonKey() final  bool isDeleted;
 
 /// Create a copy of TaskModel
 /// with the given fields replaced by the non-null parameter values.
@@ -235,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskModel&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.completed, completed) || other.completed == completed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskModel&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.isSynced, isSynced) || other.isSynced == isSynced)&&(identical(other.isDeleted, isDeleted) || other.isDeleted == isDeleted));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,userId,id,title,body,completed);
+int get hashCode => Object.hash(runtimeType,userId,id,title,completed,isSynced,isDeleted);
 
 @override
 String toString() {
-  return 'TaskModel(userId: $userId, id: $id, title: $title, body: $body, completed: $completed)';
+  return 'TaskModel(userId: $userId, id: $id, title: $title, completed: $completed, isSynced: $isSynced, isDeleted: $isDeleted)';
 }
 
 
@@ -255,7 +263,7 @@ abstract mixin class _$TaskModelCopyWith<$Res> implements $TaskModelCopyWith<$Re
   factory _$TaskModelCopyWith(_TaskModel value, $Res Function(_TaskModel) _then) = __$TaskModelCopyWithImpl;
 @override @useResult
 $Res call({
- int? userId, int? id, String? title, String? body, bool completed
+ int? userId, int? id, String? title, bool completed, bool isSynced, bool isDeleted
 });
 
 
@@ -272,13 +280,14 @@ class __$TaskModelCopyWithImpl<$Res>
 
 /// Create a copy of TaskModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = freezed,Object? id = freezed,Object? title = freezed,Object? body = freezed,Object? completed = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = freezed,Object? id = freezed,Object? title = freezed,Object? completed = null,Object? isSynced = null,Object? isDeleted = null,}) {
   return _then(_TaskModel(
 userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,body: freezed == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String?,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
+as bool,isSynced: null == isSynced ? _self.isSynced : isSynced // ignore: cast_nullable_to_non_nullable
+as bool,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

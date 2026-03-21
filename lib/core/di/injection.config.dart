@@ -9,15 +9,23 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:azodha/core/di/modules/network_module.dart' as _i414;
+import 'package:azodha/core/di/modules/connectivity_module.dart' as _i1066;
+import 'package:azodha/core/di/modules/dio_module.dart' as _i387;
+import 'package:azodha/core/di/modules/hive_module.dart' as _i471;
 import 'package:azodha/core/services/connectivity_service.dart' as _i1023;
 import 'package:azodha/core/services/database_service.dart' as _i999;
+import 'package:azodha/features/tasks/data/datasources/tasks_local_data_source.dart'
+    as _i258;
 import 'package:azodha/features/tasks/data/datasources/tasks_remote_data_source.dart'
     as _i802;
 import 'package:azodha/features/tasks/data/repositories/tasks_repository_impl.dart'
     as _i558;
 import 'package:azodha/features/tasks/domain/repositories/tasks_repository.dart'
     as _i390;
+import 'package:azodha/features/tasks/domain/usecases/tasks_usecases.dart'
+    as _i250;
+import 'package:azodha/features/tasks/presentation/bloc/task_bloc.dart'
+    as _i354;
 import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:hive_ce/hive.dart' as _i738;
@@ -33,16 +41,16 @@ extension GetItInjectableX on _i174.GetIt {
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final hiveModule = _$HiveModule();
-    final networkModule = _$NetworkModule();
     final internetConnectionModule = _$InternetConnectionModule();
+    final diokModule = _$DiokModule();
     await gh.singletonAsync<_i738.HiveInterface>(
       () => hiveModule.hive,
       preResolve: true,
     );
-    gh.lazySingleton<_i361.Dio>(() => networkModule.dio);
     gh.lazySingleton<_i161.InternetConnection>(
       () => internetConnectionModule.internetConnection,
     );
+    gh.lazySingleton<_i361.Dio>(() => diokModule.dio);
     gh.lazySingleton<_i1023.ConnectivityService>(
       () => _i1023.ConnectivityServiceImpl(gh<_i161.InternetConnection>()),
     );
@@ -52,15 +60,47 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i999.HiveService>(
       () => _i999.HiveService(gh<_i738.HiveInterface>()),
     );
+    gh.lazySingleton<_i258.TasksLocalDataSource>(
+      () => _i258.TasksLocalDataSourceImpl(gh<_i999.HiveService>()),
+    );
     gh.lazySingleton<_i390.TasksRepository>(
-      () => _i558.TasksRepositoryImpl(gh<_i802.TasksRemoteDataSource>()),
+      () => _i558.TasksRepositoryImpl(
+        remoteDataSource: gh<_i802.TasksRemoteDataSource>(),
+        localDataSource: gh<_i258.TasksLocalDataSource>(),
+        connectivityService: gh<_i1023.ConnectivityService>(),
+      ),
+    );
+    gh.lazySingleton<_i250.GetTasksUseCase>(
+      () => _i250.GetTasksUseCase(gh<_i390.TasksRepository>()),
+    );
+    gh.lazySingleton<_i250.AddTaskUseCase>(
+      () => _i250.AddTaskUseCase(gh<_i390.TasksRepository>()),
+    );
+    gh.lazySingleton<_i250.ToggleTaskCompleteUseCase>(
+      () => _i250.ToggleTaskCompleteUseCase(gh<_i390.TasksRepository>()),
+    );
+    gh.lazySingleton<_i250.DeleteTaskUseCase>(
+      () => _i250.DeleteTaskUseCase(gh<_i390.TasksRepository>()),
+    );
+    gh.lazySingleton<_i250.SyncTasksUseCase>(
+      () => _i250.SyncTasksUseCase(gh<_i390.TasksRepository>()),
+    );
+    gh.factory<_i354.TaskBloc>(
+      () => _i354.TaskBloc(
+        gh<_i250.GetTasksUseCase>(),
+        gh<_i250.AddTaskUseCase>(),
+        gh<_i250.ToggleTaskCompleteUseCase>(),
+        gh<_i250.DeleteTaskUseCase>(),
+        gh<_i250.SyncTasksUseCase>(),
+        gh<_i1023.ConnectivityService>(),
+      ),
     );
     return this;
   }
 }
 
-class _$HiveModule extends _i999.HiveModule {}
+class _$HiveModule extends _i471.HiveModule {}
 
-class _$NetworkModule extends _i414.NetworkModule {}
+class _$InternetConnectionModule extends _i1066.InternetConnectionModule {}
 
-class _$InternetConnectionModule extends _i1023.InternetConnectionModule {}
+class _$DiokModule extends _i387.DiokModule {}
