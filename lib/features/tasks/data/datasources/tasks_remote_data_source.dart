@@ -12,18 +12,18 @@ abstract class TasksRemoteDataSource {
   @factoryMethod
   factory TasksRemoteDataSource(Dio dio) = _TasksRemoteDataSource;
 
-  @GET("/todos")
+  @GET(ApiConstants.todos)
   Future<List<TaskModel>> getTodos();
 
-  @POST("/todos")
+  @POST(ApiConstants.todos)
   Future<TaskModel> createTodo(@Body() TaskModel task);
 
-  @PATCH("/todos/{id}")
+  @PATCH(ApiConstants.todoById)
   Future<TaskModel> updateTodo(
     @Path("id") int id,
     @Body() Map<String, dynamic> body,
   );
 
-  @DELETE("/todos/{id}")
+  @DELETE(ApiConstants.todoById)
   Future<void> deleteTodo(@Path("id") int id);
 }

@@ -1,12 +1,13 @@
+import 'package:azodha/core/network/interceptors/connectivity_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 /// Register Dio instance to get_it to make it easy to add all our interceptors at one place
 @module
-abstract class DiokModule {
+abstract class DioModule {
   @lazySingleton
-  Dio get dio {
+  Dio getDio(ConnectivityInterceptor connectivityInterceptor) {
     final dio = Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 60),
@@ -15,7 +16,9 @@ abstract class DiokModule {
       ),
     );
 
-    /// We can add interceptors here
+    /// We can add more interceptors here
+    dio.interceptors.add(connectivityInterceptor);
+
     if (kDebugMode) {
       dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
     }

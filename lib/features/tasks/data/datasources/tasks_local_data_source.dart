@@ -22,7 +22,9 @@ class TasksLocalDataSourceImpl implements TasksLocalDataSource {
     final jsonString = await _hiveService.get<String>(tasksBox, cachedTasksKey);
     if (jsonString != null) {
       final List<dynamic> jsonList = jsonDecode(jsonString);
-      return jsonList.map((e) => TaskModel.fromJson(e as Map<String, dynamic>)).toList();
+      return jsonList
+          .map((e) => TaskModel.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
     return [];
   }
@@ -30,6 +32,10 @@ class TasksLocalDataSourceImpl implements TasksLocalDataSource {
   @override
   Future<void> cacheTasks(List<TaskModel> tasks) async {
     final jsonList = tasks.map((e) => e.toJson()).toList();
-    await _hiveService.put<String>(tasksBox, cachedTasksKey, jsonEncode(jsonList));
+    await _hiveService.put<String>(
+      tasksBox,
+      cachedTasksKey,
+      jsonEncode(jsonList),
+    );
   }
 }

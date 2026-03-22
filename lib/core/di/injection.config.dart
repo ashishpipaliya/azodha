@@ -12,6 +12,8 @@
 import 'package:azodha/core/di/modules/connectivity_module.dart' as _i1066;
 import 'package:azodha/core/di/modules/dio_module.dart' as _i387;
 import 'package:azodha/core/di/modules/hive_module.dart' as _i471;
+import 'package:azodha/core/network/interceptors/connectivity_interceptor.dart'
+    as _i632;
 import 'package:azodha/core/services/connectivity_service.dart' as _i1023;
 import 'package:azodha/core/services/database_service.dart' as _i999;
 import 'package:azodha/features/tasks/data/datasources/tasks_local_data_source.dart'
@@ -42,7 +44,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final hiveModule = _$HiveModule();
     final internetConnectionModule = _$InternetConnectionModule();
-    final diokModule = _$DiokModule();
+    final dioModule = _$DioModule();
     await gh.singletonAsync<_i738.HiveInterface>(
       () => hiveModule.hive,
       preResolve: true,
@@ -50,18 +52,23 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i161.InternetConnection>(
       () => internetConnectionModule.internetConnection,
     );
-    gh.lazySingleton<_i361.Dio>(() => diokModule.dio);
     gh.lazySingleton<_i1023.ConnectivityService>(
       () => _i1023.ConnectivityServiceImpl(gh<_i161.InternetConnection>()),
-    );
-    gh.lazySingleton<_i802.TasksRemoteDataSource>(
-      () => _i802.TasksRemoteDataSource(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i999.HiveService>(
       () => _i999.HiveService(gh<_i738.HiveInterface>()),
     );
+    gh.factory<_i632.ConnectivityInterceptor>(
+      () => _i632.ConnectivityInterceptor(gh<_i1023.ConnectivityService>()),
+    );
     gh.lazySingleton<_i258.TasksLocalDataSource>(
       () => _i258.TasksLocalDataSourceImpl(gh<_i999.HiveService>()),
+    );
+    gh.lazySingleton<_i361.Dio>(
+      () => dioModule.getDio(gh<_i632.ConnectivityInterceptor>()),
+    );
+    gh.lazySingleton<_i802.TasksRemoteDataSource>(
+      () => _i802.TasksRemoteDataSource(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i390.TasksRepository>(
       () => _i558.TasksRepositoryImpl(
@@ -103,4 +110,4 @@ class _$HiveModule extends _i471.HiveModule {}
 
 class _$InternetConnectionModule extends _i1066.InternetConnectionModule {}
 
-class _$DiokModule extends _i387.DiokModule {}
+class _$DioModule extends _i387.DioModule {}

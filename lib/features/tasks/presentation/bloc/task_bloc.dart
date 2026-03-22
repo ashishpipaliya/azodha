@@ -83,7 +83,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         emit(TaskState.success(tasks));
       },
       (_) {
-        // For error, just revert the state and do nothing here in success
+        // For error, just revert the state like above and do nothing here in success
       },
     );
   }
@@ -103,7 +103,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         emit(TaskState.success(tasks));
       },
       (_) {
-        // For error, just revert the state and do nothing here in success
+        // For error, just revert the state like above and do nothing here in success
       },
     );
   }

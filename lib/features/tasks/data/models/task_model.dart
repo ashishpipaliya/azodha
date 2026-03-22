@@ -19,21 +19,37 @@ abstract class TaskModel with _$TaskModel {
     @Default(false) bool isDeleted,
   }) = _TaskModel;
 
-  factory TaskModel.fromJson(Map<String, dynamic> json) => _$TaskModelFromJson(json);
+  factory TaskModel.fromJson(Map<String, dynamic> json) =>
+      _$TaskModelFromJson(json);
 }
 
 extension TaskMapper on TaskModel {
   TaskEntity toEntity() {
-    return TaskEntity(userId: userId, id: id, title: title, completed: completed);
+    return TaskEntity(
+      userId: userId,
+      id: id,
+      title: title,
+      completed: completed,
+    );
   }
 }
 
 extension TaskEntityMapper on TaskEntity {
   TaskModel toModel() {
-    return TaskModel(userId: userId, id: id, title: title, completed: completed);
+    return TaskModel(
+      userId: userId,
+      id: id,
+      title: title,
+      completed: completed,
+    );
   }
 
   TaskModel fromEntity() {
-    return TaskModel(userId: userId, id: id, title: title, completed: completed);
+    return TaskModel(
+      userId: userId,
+      id: id,
+      title: title,
+      completed: completed,
+    );
   }
 }

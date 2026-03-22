@@ -11,7 +11,10 @@ class TaskPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (context) => getIt<TaskBloc>(), child: const TaskScreen());
+    return BlocProvider(
+      create: (context) => getIt<TaskBloc>(),
+      child: const TaskScreen(),
+    );
   }
 }
 
@@ -35,8 +38,19 @@ class _TaskScreenState extends State<TaskScreen> {
       appBar: AppBar(title: const Text("Tasks")),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: BlocBuilder<TaskBloc, TaskState>(
+        child: BlocConsumer<TaskBloc, TaskState>(
+          listener: (context, state) {
+            /// If listener have multiple states to listen, we should consider to move it to a separate method for more cleaner code.
+            state.whenOrNull(
+              error: (message) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(message), backgroundColor: Colors.red),
+                );
+              },
+            );
+          },
           builder: (context, state) {
+            /// We can use switch expressions as well instead of state.when or state.maybeWhen.
             return state.when(
               initial: () => const Center(child: CircularProgressIndicator()),
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -46,7 +60,12 @@ class _TaskScreenState extends State<TaskScreen> {
                   children: [
                     Text(message, style: const TextStyle(color: Colors.red)),
                     const SizedBox(height: 16),
-                    ElevatedButton(onPressed: () => context.read<TaskBloc>().add(const TaskEvent.fetchTasks()), child: const Text("Retry")),
+                    ElevatedButton(
+                      onPressed: () => context.read<TaskBloc>().add(
+                        const TaskEvent.fetchTasks(),
+                      ),
+                      child: const Text("Retry"),
+                    ),
                   ],
                 ),
               ),
@@ -56,7 +75,8 @@ class _TaskScreenState extends State<TaskScreen> {
                 },
                 child: ListView.separated(
                   itemCount: tasks.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final task = tasks[index];
                     return Dismissible(
@@ -70,18 +90,31 @@ class _TaskScreenState extends State<TaskScreen> {
                       ),
                       onDismissed: (direction) {
                         if (task.id != null) {
-                          context.read<TaskBloc>().add(TaskEvent.deleteTask(task.id!));
+                          context.read<TaskBloc>().add(
+                            TaskEvent.deleteTask(task.id!),
+                          );
                         }
                       },
                       child: ListTile(
-                        title: Text(task.title ?? "", style: TextStyle(decoration: task.completed ? TextDecoration.lineThrough : null)),
+                        title: Text(
+                          task.title ?? "",
+                          style: TextStyle(
+                            decoration: task.completed
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
                         visualDensity: VisualDensity.compact,
-                        tileColor: Theme.of(context).colorScheme.surfaceContainer,
+                        tileColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainer,
                         contentPadding: EdgeInsets.zero,
                         leading: Checkbox(
                           value: task.completed,
                           onChanged: (_) {
-                            context.read<TaskBloc>().add(TaskEvent.toggleComplete(task));
+                            context.read<TaskBloc>().add(
+                              TaskEvent.toggleComplete(task),
+                            );
                           },
                         ),
                       ),
@@ -93,7 +126,10 @@ class _TaskScreenState extends State<TaskScreen> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(onPressed: () => _showAddTaskDialog(context), child: const Icon(Icons.add)),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddTaskDialog(context),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 
@@ -110,7 +146,10 @@ class _TaskScreenState extends State<TaskScreen> {
             autofocus: true,
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
               onPressed: () {
                 final title = titleController.text.trim();
