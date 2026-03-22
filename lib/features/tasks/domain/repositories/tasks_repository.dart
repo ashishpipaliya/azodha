@@ -8,4 +8,5 @@ abstract class TasksRepository {
   Future<Either<Failure, TaskEntity>> updateTaskCompleted(int id, bool completed);
   Future<Either<Failure, void>> deleteTask(int id);
   Future<Either<Failure, void>> syncTasks();
+  Future<Either<Failure, void>> clearLocalCache();
 }

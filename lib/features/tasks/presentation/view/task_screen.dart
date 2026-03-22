@@ -1,6 +1,7 @@
 import 'package:azodha/core/di/injection.dart';
 import 'package:azodha/features/tasks/domain/entities/task_entity.dart';
 import 'package:azodha/features/tasks/presentation/bloc/task_bloc.dart';
+import 'package:azodha/features/tasks/presentation/widgets/task_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,10 +12,7 @@ class TaskPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => getIt<TaskBloc>(),
-      child: const TaskScreen(),
-    );
+    return BlocProvider(create: (context) => getIt<TaskBloc>(), child: const TaskScreen());
   }
 }
 
@@ -35,7 +33,16 @@ class _TaskScreenState extends State<TaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Tasks")),
+      appBar: AppBar(
+        title: const Text("Tasks"),
+        actions: [
+          IconButton(
+            onPressed: () => context.read<TaskBloc>().add(const TaskEvent.clearCache()),
+            icon: const Icon(Icons.delete_sweep),
+            tooltip: 'Clear Cache',
+          ),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: BlocConsumer<TaskBloc, TaskState>(
@@ -43,9 +50,7 @@ class _TaskScreenState extends State<TaskScreen> {
             /// If listener have multiple states to listen, we should consider to move it to a separate method for more cleaner code.
             state.whenOrNull(
               error: (message) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(message), backgroundColor: Colors.red),
-                );
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), backgroundColor: Colors.red));
               },
             );
           },
@@ -60,12 +65,7 @@ class _TaskScreenState extends State<TaskScreen> {
                   children: [
                     Text(message, style: const TextStyle(color: Colors.red)),
                     const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => context.read<TaskBloc>().add(
-                        const TaskEvent.fetchTasks(),
-                      ),
-                      child: const Text("Retry"),
-                    ),
+                    ElevatedButton(onPressed: () => context.read<TaskBloc>().add(const TaskEvent.fetchTasks()), child: const Text("Retry")),
                   ],
                 ),
               ),
@@ -75,50 +75,9 @@ class _TaskScreenState extends State<TaskScreen> {
                 },
                 child: ListView.separated(
                   itemCount: tasks.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 8),
+                  separatorBuilder: (context, index) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
-                    final task = tasks[index];
-                    return Dismissible(
-                      key: ValueKey(task.id ?? index.toString()),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: 20),
-                        color: Colors.red,
-                        child: const Icon(Icons.delete, color: Colors.white),
-                      ),
-                      onDismissed: (direction) {
-                        if (task.id != null) {
-                          context.read<TaskBloc>().add(
-                            TaskEvent.deleteTask(task.id!),
-                          );
-                        }
-                      },
-                      child: ListTile(
-                        title: Text(
-                          task.title ?? "",
-                          style: TextStyle(
-                            decoration: task.completed
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                        ),
-                        visualDensity: VisualDensity.compact,
-                        tileColor: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainer,
-                        contentPadding: EdgeInsets.zero,
-                        leading: Checkbox(
-                          value: task.completed,
-                          onChanged: (_) {
-                            context.read<TaskBloc>().add(
-                              TaskEvent.toggleComplete(task),
-                            );
-                          },
-                        ),
-                      ),
-                    );
+                    return TaskItemWidget(task: tasks[index]);
                   },
                 ),
               ),
@@ -126,10 +85,7 @@ class _TaskScreenState extends State<TaskScreen> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddTaskDialog(context),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: FloatingActionButton(onPressed: () => _showAddTaskDialog(context), child: const Icon(Icons.add)),
     );
   }
 
@@ -146,10 +102,7 @@ class _TaskScreenState extends State<TaskScreen> {
             autofocus: true,
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () {
                 final title = titleController.text.trim();

@@ -7,4 +7,5 @@ class TaskEvent with _$TaskEvent {
   const factory TaskEvent.toggleComplete(TaskEntity task) = _ToggleComplete;
   const factory TaskEvent.deleteTask(int id) = _DeleteTask;
   const factory TaskEvent.syncTasks() = _SyncTasks;
+  const factory TaskEvent.clearCache() = _ClearCache;
 }

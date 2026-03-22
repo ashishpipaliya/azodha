@@ -55,3 +55,13 @@ class SyncTasksUseCase {
     return repository.syncTasks();
   }
 }
+
+@lazySingleton
+class ClearCacheUseCase {
+  final TasksRepository repository;
+  ClearCacheUseCase(this.repository);
+
+  Future<Either<Failure, void>> call() {
+    return repository.clearLocalCache();
+  }
+}

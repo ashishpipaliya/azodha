@@ -28,15 +28,18 @@ class TasksRepositoryImpl implements TasksRepository {
     final localTaskList = await _localDataSource.getTasks();
 
     try {
-      final remoteModels = await _remoteDataSource.getTodos();
+      final remoteTaskList = await _remoteDataSource.getTodos();
 
       /// We need to keep track of locally modified tasks because backend does not maintain status for deleted, completed and added tasks.
-      final mergedModels = _mergeTasksBetweenLocalAndRemote(remoteModels, localTaskList);
+      final mergedTaskList = _mergeTasksBetweenLocalAndRemote(remoteTaskList, localTaskList);
 
       /// Refresh data in local storage
-      await _localDataSource.cacheTasks(mergedModels);
-      return Right(_mapToEntities(mergedModels));
+      await _localDataSource.clearCache();
+      await _localDataSource.cacheTasks(mergedTaskList);
+
+      return Right(_mapToEntities(mergedTaskList));
     } catch (e) {
+      // If remote fetch fails, return local data correctly ordered.
       if (localTaskList.isNotEmpty) return Right(_mapToEntities(localTaskList));
       return Left(ErrorHandler.handleException(e));
     }
@@ -47,20 +50,18 @@ class TasksRepositoryImpl implements TasksRepository {
   @override
   Future<Either<Failure, TaskEntity>> createTask(TaskEntity task) async {
     final localId = DateTime.now().millisecondsSinceEpoch;
-    final modelToSave = task.toModel().copyWith(id: localId, isSynced: false);
+    final taskToSave = task.toModel().copyWith(id: localId);
 
-    final localTaskList = await _localDataSource.getTasks();
-    await _localDataSource.cacheTasks([modelToSave, ...localTaskList]);
+    /// Cache task
+    await _localDataSource.cacheTasks([taskToSave]);
 
     try {
       await _remoteDataSource.createTodo(task.fromEntity());
-      final updatedLocalModels = (await _localDataSource.getTasks()).map((t) {
-        return t.id == localId ? t.copyWith(isSynced: true) : t;
-      }).toList();
-      await _localDataSource.cacheTasks(updatedLocalModels);
-      return Right(modelToSave.copyWith(isSynced: true).toEntity());
+      final syncedModel = taskToSave.copyWith(isSynced: true);
+      await _localDataSource.cacheTasks([syncedModel]);
+      return Right(syncedModel.toEntity());
     } catch (e) {
-      return Right(modelToSave.toEntity());
+      return Right(taskToSave.toEntity());
     }
   }
 
@@ -68,18 +69,19 @@ class TasksRepositoryImpl implements TasksRepository {
   ///
   @override
   Future<Either<Failure, TaskEntity>> updateTaskCompleted(int id, bool completed) async {
-    final localTaskList = await _localDataSource.getTasks();
-    final updatedList = localTaskList.map((t) => t.id == id ? t.copyWith(completed: completed, isSynced: false) : t).toList();
-    await _localDataSource.cacheTasks(updatedList);
-    final updatedTask = updatedList.firstWhere((t) => t.id == id);
+    final tasks = await _localDataSource.getTasks();
+    final taskToUpdate = tasks.firstWhere((t) => t.id == id);
+
+    final updatedLocally = taskToUpdate.copyWith(completed: completed, isSynced: false);
+    await _localDataSource.cacheTasks([updatedLocally]);
 
     try {
       await _remoteDataSource.updateTodo(id, {'completed': completed});
-      final finalModels = (await _localDataSource.getTasks()).map((t) => t.id == id ? t.copyWith(isSynced: true) : t).toList();
-      await _localDataSource.cacheTasks(finalModels);
-      return Right(updatedTask.copyWith(isSynced: true).toEntity());
+      final updatedSynced = updatedLocally.copyWith(isSynced: true);
+      await _localDataSource.cacheTasks([updatedSynced]);
+      return Right(updatedSynced.toEntity());
     } catch (e) {
-      return Right(updatedTask.toEntity());
+      return Right(updatedLocally.toEntity());
     }
   }
 
@@ -87,14 +89,16 @@ class TasksRepositoryImpl implements TasksRepository {
   ///
   @override
   Future<Either<Failure, void>> deleteTask(int id) async {
-    final localTaskList = await _localDataSource.getTasks();
-    final updatedList = localTaskList.map((t) => t.id == id ? t.copyWith(isDeleted: true, isSynced: false) : t).toList();
-    await _localDataSource.cacheTasks(updatedList);
+    final tasks = await _localDataSource.getTasks();
+    final taskToDelete = tasks.firstWhere((t) => t.id == id);
+
+    /// Mark as deleted for local sync purposes
+    final markedDeleted = taskToDelete.copyWith(isDeleted: true, isSynced: false);
+    await _localDataSource.cacheTasks([markedDeleted]);
 
     try {
       await _remoteDataSource.deleteTodo(id);
-      final finalModels = (await _localDataSource.getTasks()).where((t) => t.id != id).toList();
-      await _localDataSource.cacheTasks(finalModels);
+      await _localDataSource.deleteTask(id);
     } catch (e) {}
     return const Right(null);
   }
@@ -104,7 +108,7 @@ class TasksRepositoryImpl implements TasksRepository {
   @override
   Future<Either<Failure, void>> syncTasks() async {
     if (!(await _connectivityService.isConnected)) {
-      return const Left(Failure("Offline: sync deferred"));
+      return const Left(Failure("No internet connection. Will attempt to sync later when connection is restored"));
     }
 
     final localTaskList = await _localDataSource.getTasks();
@@ -113,27 +117,35 @@ class TasksRepositoryImpl implements TasksRepository {
     for (final task in nonsyncedTaskList) {
       try {
         if (task.isDeleted) {
+          /// 200 here is to identify if the task is remote or local. /tasks endpoint brings 200 tasks with id 1 to 200.
+          /// With real backend this is not required we just attempt to delete.
           if (task.id != null && task.id! <= 200) {
             await _remoteDataSource.deleteTodo(task.id!);
           }
-          final remaining = (await _localDataSource.getTasks()).where((t) => t.id != task.id).toList();
-          await _localDataSource.cacheTasks(remaining);
-        } else if (task.id != null && task.id! > 200) {
-          await _remoteDataSource.createTodo(task);
-          final updated = (await _localDataSource.getTasks()).map((t) {
-            return t.id == task.id ? t.copyWith(isSynced: true) : t;
-          }).toList();
-          await _localDataSource.cacheTasks(updated);
+          await _localDataSource.deleteTask(task.id!);
         } else if (task.id != null) {
-          await _remoteDataSource.updateTodo(task.id!, {'completed': task.completed});
-          final updated = (await _localDataSource.getTasks()).map((t) {
-            return t.id == task.id ? t.copyWith(isSynced: true) : t;
-          }).toList();
-          await _localDataSource.cacheTasks(updated);
+          if (task.id! <= 200) {
+            await _remoteDataSource.updateTodo(task.id!, {'completed': task.completed});
+          } else {
+            await _remoteDataSource.createTodo(task);
+          }
+          await _localDataSource.cacheTasks([task.copyWith(isSynced: true)]);
         }
-      } catch (_) {}
+      } catch (_) {
+        /// Continue with next task even if one fails
+      }
     }
     return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, void>> clearLocalCache() async {
+    try {
+      await _localDataSource.clearCache();
+      return const Right(null);
+    } catch (e) {
+      return Left(ErrorHandler.handleException(e));
+    }
   }
 
   /// Helper methods that is being used more than once in code above
@@ -147,17 +159,31 @@ class TasksRepositoryImpl implements TasksRepository {
   /// WE KEEP TRACK OF DATA IN LOCAL STORAGE FOR OUR CRUD OPERATIONS, AND CONSIDER IT A SOURCE OF TRUTH
   /// BUT IF WE HAVE OUR OWN BACKEND, WE CAN CUSTOMIZE IT THE WAY WE WANT SO MOST OF THESE CODE WILL BE REDUNDANT.
   List<TaskModel> _mergeTasksBetweenLocalAndRemote(List<TaskModel> remote, List<TaskModel> local) {
-    final Map<int, TaskModel> taskMap = {
-      for (var task in local)
-        if (task.id != null) task.id!: task,
-    };
+    final List<TaskModel> remainingLocal = List.from(local);
+    final List<TaskModel> mergedFromRemote = [];
 
-    for (var task in remote) {
-      if (task.id != null && !taskMap.containsKey(task.id)) {
-        taskMap[task.id!] = task.copyWith(isSynced: true);
+    for (var remoteTask in remote) {
+      if (remoteTask.id == null) continue;
+
+      final localIndex = remainingLocal.indexWhere((localTask) => localTask.id == remoteTask.id || (localTask.title == remoteTask.title));
+
+      if (localIndex == -1) {
+        /// New task from server - add it to the remote-sourced list
+        mergedFromRemote.add(remoteTask.copyWith(isSynced: true));
+      } else {
+        /// Already tracked locally. We preserve the local status (completed/isDeleted).
+        final localTask = remainingLocal.removeAt(localIndex);
+        if (localTask.id != remoteTask.id) {
+          mergedFromRemote.add(localTask.copyWith(id: remoteTask.id));
+        } else {
+          mergedFromRemote.add(localTask);
+        }
       }
     }
 
-    return taskMap.values.toList();
+    /// Sort by ID DESC (newest first). I applied this logic because /tasks result have id from range 1 to 200.
+    /// and if I refresh list, newly added task went to bottom because they have id in millisecondsepoch (much greater than 200)
+    remainingLocal.sort((first, second) => (second.id ?? 0));
+    return [...remainingLocal, ...mergedFromRemote];
   }
 }

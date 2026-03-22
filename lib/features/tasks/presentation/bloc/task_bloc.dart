@@ -18,6 +18,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final ToggleTaskCompleteUseCase _toggleTaskUseCase;
   final DeleteTaskUseCase _deleteTaskUseCase;
   final SyncTasksUseCase _syncTasksUseCase;
+  final ClearCacheUseCase _clearCacheUseCase;
   final ConnectivityService _connectivityService;
   StreamSubscription? _connectivitySubscription;
 
@@ -27,6 +28,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     this._toggleTaskUseCase,
     this._deleteTaskUseCase,
     this._syncTasksUseCase,
+    this._clearCacheUseCase,
     this._connectivityService,
   ) : super(const _Initial()) {
     on<_FetchTasks>(_onFetchTasks);
@@ -34,6 +36,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<_ToggleComplete>(_onToggleComplete);
     on<_DeleteTask>(_onDeleteTask);
     on<_SyncTasks>(_onSyncTasks);
+    on<_ClearCache>(_onClearCache);
 
     _connectivitySubscription = _connectivityService.onStatusChange.listen((status) {
       if (status == InternetStatus.connected) {
@@ -83,7 +86,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         emit(TaskState.success(tasks));
       },
       (_) {
-        // For error, just revert the state like above and do nothing here in success
+        /// For error, just revert the state like above and do nothing here in success
       },
     );
   }
@@ -103,7 +106,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         emit(TaskState.success(tasks));
       },
       (_) {
-        // For error, just revert the state like above and do nothing here in success
+        /// For error, just revert the state like above and do nothing here in success
       },
     );
   }
@@ -111,5 +114,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   /// Sync tasks with backend
   Future<void> _onSyncTasks(_SyncTasks event, Emitter<TaskState> emit) async {
     await _syncTasksUseCase();
+  }
+
+  /// Clear all local cache
+  Future<void> _onClearCache(_ClearCache event, Emitter<TaskState> emit) async {
+    final result = await _clearCacheUseCase();
+    result.fold((failure) => emit(TaskState.error(failure.message)), (_) {
+      // After clearing cache, fetch tasks again from remote
+      add(const TaskEvent.fetchTasks());
+    });
   }
 }

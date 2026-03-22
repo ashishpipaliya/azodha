@@ -10,8 +10,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:azodha/core/di/modules/connectivity_module.dart' as _i1066;
+import 'package:azodha/core/di/modules/database_module.dart' as _i99;
 import 'package:azodha/core/di/modules/dio_module.dart' as _i387;
-import 'package:azodha/core/di/modules/hive_module.dart' as _i471;
 import 'package:azodha/core/network/interceptors/connectivity_interceptor.dart'
     as _i632;
 import 'package:azodha/core/services/connectivity_service.dart' as _i1023;
@@ -30,10 +30,10 @@ import 'package:azodha/features/tasks/presentation/bloc/task_bloc.dart'
     as _i354;
 import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
-import 'package:hive_ce/hive.dart' as _i738;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart'
     as _i161;
+import 'package:sqflite/sqflite.dart' as _i779;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -42,11 +42,11 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
-    final hiveModule = _$HiveModule();
+    final databaseModule = _$DatabaseModule();
     final internetConnectionModule = _$InternetConnectionModule();
     final dioModule = _$DioModule();
-    await gh.singletonAsync<_i738.HiveInterface>(
-      () => hiveModule.hive,
+    await gh.singletonAsync<_i779.Database>(
+      () => databaseModule.database,
       preResolve: true,
     );
     gh.lazySingleton<_i161.InternetConnection>(
@@ -55,14 +55,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1023.ConnectivityService>(
       () => _i1023.ConnectivityServiceImpl(gh<_i161.InternetConnection>()),
     );
-    gh.lazySingleton<_i999.HiveService>(
-      () => _i999.HiveService(gh<_i738.HiveInterface>()),
+    gh.lazySingleton<_i999.DatabaseService>(
+      () => _i999.DatabaseService(gh<_i779.Database>()),
     );
     gh.factory<_i632.ConnectivityInterceptor>(
       () => _i632.ConnectivityInterceptor(gh<_i1023.ConnectivityService>()),
     );
     gh.lazySingleton<_i258.TasksLocalDataSource>(
-      () => _i258.TasksLocalDataSourceImpl(gh<_i999.HiveService>()),
+      () => _i258.TasksLocalDataSourceImpl(gh<_i999.DatabaseService>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => dioModule.getDio(gh<_i632.ConnectivityInterceptor>()),
@@ -92,6 +92,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i250.SyncTasksUseCase>(
       () => _i250.SyncTasksUseCase(gh<_i390.TasksRepository>()),
     );
+    gh.lazySingleton<_i250.ClearCacheUseCase>(
+      () => _i250.ClearCacheUseCase(gh<_i390.TasksRepository>()),
+    );
     gh.factory<_i354.TaskBloc>(
       () => _i354.TaskBloc(
         gh<_i250.GetTasksUseCase>(),
@@ -99,6 +102,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i250.ToggleTaskCompleteUseCase>(),
         gh<_i250.DeleteTaskUseCase>(),
         gh<_i250.SyncTasksUseCase>(),
+        gh<_i250.ClearCacheUseCase>(),
         gh<_i1023.ConnectivityService>(),
       ),
     );
@@ -106,7 +110,7 @@ extension GetItInjectableX on _i174.GetIt {
   }
 }
 
-class _$HiveModule extends _i471.HiveModule {}
+class _$DatabaseModule extends _i99.DatabaseModule {}
 
 class _$InternetConnectionModule extends _i1066.InternetConnectionModule {}
 

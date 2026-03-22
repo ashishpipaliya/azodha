@@ -55,7 +55,7 @@ extension TaskEventPatterns on TaskEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FetchTasks value)?  fetchTasks,TResult Function( _AddTask value)?  addTask,TResult Function( _ToggleComplete value)?  toggleComplete,TResult Function( _DeleteTask value)?  deleteTask,TResult Function( _SyncTasks value)?  syncTasks,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FetchTasks value)?  fetchTasks,TResult Function( _AddTask value)?  addTask,TResult Function( _ToggleComplete value)?  toggleComplete,TResult Function( _DeleteTask value)?  deleteTask,TResult Function( _SyncTasks value)?  syncTasks,TResult Function( _ClearCache value)?  clearCache,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
@@ -63,7 +63,8 @@ return fetchTasks(_that);case _AddTask() when addTask != null:
 return addTask(_that);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that);case _SyncTasks() when syncTasks != null:
-return syncTasks(_that);case _:
+return syncTasks(_that);case _ClearCache() when clearCache != null:
+return clearCache(_that);case _:
   return orElse();
 
 }
@@ -81,7 +82,7 @@ return syncTasks(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FetchTasks value)  fetchTasks,required TResult Function( _AddTask value)  addTask,required TResult Function( _ToggleComplete value)  toggleComplete,required TResult Function( _DeleteTask value)  deleteTask,required TResult Function( _SyncTasks value)  syncTasks,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FetchTasks value)  fetchTasks,required TResult Function( _AddTask value)  addTask,required TResult Function( _ToggleComplete value)  toggleComplete,required TResult Function( _DeleteTask value)  deleteTask,required TResult Function( _SyncTasks value)  syncTasks,required TResult Function( _ClearCache value)  clearCache,}){
 final _that = this;
 switch (_that) {
 case _FetchTasks():
@@ -89,7 +90,8 @@ return fetchTasks(_that);case _AddTask():
 return addTask(_that);case _ToggleComplete():
 return toggleComplete(_that);case _DeleteTask():
 return deleteTask(_that);case _SyncTasks():
-return syncTasks(_that);case _:
+return syncTasks(_that);case _ClearCache():
+return clearCache(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -106,7 +108,7 @@ return syncTasks(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FetchTasks value)?  fetchTasks,TResult? Function( _AddTask value)?  addTask,TResult? Function( _ToggleComplete value)?  toggleComplete,TResult? Function( _DeleteTask value)?  deleteTask,TResult? Function( _SyncTasks value)?  syncTasks,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FetchTasks value)?  fetchTasks,TResult? Function( _AddTask value)?  addTask,TResult? Function( _ToggleComplete value)?  toggleComplete,TResult? Function( _DeleteTask value)?  deleteTask,TResult? Function( _SyncTasks value)?  syncTasks,TResult? Function( _ClearCache value)?  clearCache,}){
 final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
@@ -114,7 +116,8 @@ return fetchTasks(_that);case _AddTask() when addTask != null:
 return addTask(_that);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that);case _SyncTasks() when syncTasks != null:
-return syncTasks(_that);case _:
+return syncTasks(_that);case _ClearCache() when clearCache != null:
+return clearCache(_that);case _:
   return null;
 
 }
@@ -131,14 +134,15 @@ return syncTasks(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchTasks,TResult Function( TaskEntity task)?  addTask,TResult Function( TaskEntity task)?  toggleComplete,TResult Function( int id)?  deleteTask,TResult Function()?  syncTasks,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchTasks,TResult Function( TaskEntity task)?  addTask,TResult Function( TaskEntity task)?  toggleComplete,TResult Function( int id)?  deleteTask,TResult Function()?  syncTasks,TResult Function()?  clearCache,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
 return fetchTasks();case _AddTask() when addTask != null:
 return addTask(_that.task);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that.task);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that.id);case _SyncTasks() when syncTasks != null:
-return syncTasks();case _:
+return syncTasks();case _ClearCache() when clearCache != null:
+return clearCache();case _:
   return orElse();
 
 }
@@ -156,14 +160,15 @@ return syncTasks();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchTasks,required TResult Function( TaskEntity task)  addTask,required TResult Function( TaskEntity task)  toggleComplete,required TResult Function( int id)  deleteTask,required TResult Function()  syncTasks,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchTasks,required TResult Function( TaskEntity task)  addTask,required TResult Function( TaskEntity task)  toggleComplete,required TResult Function( int id)  deleteTask,required TResult Function()  syncTasks,required TResult Function()  clearCache,}) {final _that = this;
 switch (_that) {
 case _FetchTasks():
 return fetchTasks();case _AddTask():
 return addTask(_that.task);case _ToggleComplete():
 return toggleComplete(_that.task);case _DeleteTask():
 return deleteTask(_that.id);case _SyncTasks():
-return syncTasks();case _:
+return syncTasks();case _ClearCache():
+return clearCache();case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -180,14 +185,15 @@ return syncTasks();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchTasks,TResult? Function( TaskEntity task)?  addTask,TResult? Function( TaskEntity task)?  toggleComplete,TResult? Function( int id)?  deleteTask,TResult? Function()?  syncTasks,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchTasks,TResult? Function( TaskEntity task)?  addTask,TResult? Function( TaskEntity task)?  toggleComplete,TResult? Function( int id)?  deleteTask,TResult? Function()?  syncTasks,TResult? Function()?  clearCache,}) {final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
 return fetchTasks();case _AddTask() when addTask != null:
 return addTask(_that.task);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that.task);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that.id);case _SyncTasks() when syncTasks != null:
-return syncTasks();case _:
+return syncTasks();case _ClearCache() when clearCache != null:
+return clearCache();case _:
   return null;
 
 }
@@ -449,6 +455,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'TaskEvent.syncTasks()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _ClearCache implements TaskEvent {
+  const _ClearCache();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClearCache);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'TaskEvent.clearCache()';
 }
 
 

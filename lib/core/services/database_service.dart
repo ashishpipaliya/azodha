@@ -1,42 +1,90 @@
-import 'package:hive_ce/hive.dart';
 import 'package:injectable/injectable.dart';
+import 'package:sqflite/sqflite.dart';
 
 @lazySingleton
-class HiveService {
-  final HiveInterface _hive;
+class DatabaseService {
+  final Database _db;
 
-  HiveService(this._hive);
+  DatabaseService(this._db);
 
-  Future<Box<T>> openBox<T>(String boxName) async {
-    if (_hive.isBoxOpen(boxName)) {
-      return _hive.box<T>(boxName);
+  /// Raw query for full control
+  Future<List<Map<String, dynamic>>> query(
+    String table, {
+    bool? distinct,
+    List<String>? columns,
+    String? where,
+    List<Object?>? whereArgs,
+    String? groupBy,
+    String? having,
+    String? orderBy,
+    int? limit,
+    int? offset,
+  }) async {
+    return await _db.query(
+      table,
+      distinct: distinct,
+      columns: columns,
+      where: where,
+      whereArgs: whereArgs,
+      groupBy: groupBy,
+      having: having,
+      orderBy: orderBy,
+      limit: limit,
+      offset: offset,
+    );
+  }
+
+  /// Single insert or update
+  Future<int> insert(
+    String table,
+    Map<String, dynamic> values, {
+    ConflictAlgorithm conflictAlgorithm = ConflictAlgorithm.replace,
+  }) async {
+    return await _db.insert(table, values, conflictAlgorithm: conflictAlgorithm);
+  }
+
+  /// Bulk insert or update
+  Future<void> insertAll(
+    String table,
+    List<Map<String, dynamic>> valuesList, {
+    ConflictAlgorithm conflictAlgorithm = ConflictAlgorithm.replace,
+  }) async {
+    final batch = _db.batch();
+    for (var values in valuesList) {
+      batch.insert(table, values, conflictAlgorithm: conflictAlgorithm);
     }
-    return await _hive.openBox<T>(boxName);
+    await batch.commit(noResult: true);
   }
 
-  Future<void> put<T>(String boxName, String key, T value) async {
-    final box = await openBox<T>(boxName);
-    await box.put(key, value);
+  /// Update rows
+  Future<int> update(
+    String table,
+    Map<String, dynamic> values, {
+    String? where,
+    List<Object?>? whereArgs,
+    ConflictAlgorithm conflictAlgorithm = ConflictAlgorithm.replace,
+  }) async {
+    return await _db.update(
+      table,
+      values,
+      where: where,
+      whereArgs: whereArgs,
+      conflictAlgorithm: conflictAlgorithm,
+    );
   }
 
-  Future<T?> get<T>(String boxName, String key) async {
-    final box = await openBox<T>(boxName);
-    return box.get(key);
+  /// Delete rows
+  Future<int> delete(String table, {String? where, List<Object?>? whereArgs}) async {
+    return await _db.delete(table, where: where, whereArgs: whereArgs);
   }
 
-  Future<void> delete(String boxName, String key) async {
-    final box = await openBox(boxName);
-    await box.delete(key);
+  /// Clear a specific table
+  Future<void> clearTable(String table) async {
+    await _db.delete(table);
   }
 
-  Future<void> clearBox(String boxName) async {
-    final box = await openBox(boxName);
-    await box.clear();
-  }
-
-  Future<void> closeBox(String boxName) async {
-    if (_hive.isBoxOpen(boxName)) {
-      await _hive.box(boxName).close();
-    }
+  /// Execute raw SQL for complex migrations or operations
+  Future<void> execute(String sql, [List<Object?>? arguments]) async {
+    await _db.execute(sql, arguments);
   }
 }
