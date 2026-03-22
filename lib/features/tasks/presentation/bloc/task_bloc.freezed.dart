@@ -55,7 +55,7 @@ extension TaskEventPatterns on TaskEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FetchTasks value)?  fetchTasks,TResult Function( _AddTask value)?  addTask,TResult Function( _ToggleComplete value)?  toggleComplete,TResult Function( _DeleteTask value)?  deleteTask,TResult Function( _SyncTasks value)?  syncTasks,TResult Function( _ClearCache value)?  clearCache,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FetchTasks value)?  fetchTasks,TResult Function( _AddTask value)?  addTask,TResult Function( _ToggleComplete value)?  toggleComplete,TResult Function( _DeleteTask value)?  deleteTask,TResult Function( _SyncTasks value)?  syncTasks,TResult Function( _ClearCache value)?  clearCache,TResult Function( _SearchTasks value)?  searchTasks,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
@@ -64,7 +64,8 @@ return addTask(_that);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that);case _SyncTasks() when syncTasks != null:
 return syncTasks(_that);case _ClearCache() when clearCache != null:
-return clearCache(_that);case _:
+return clearCache(_that);case _SearchTasks() when searchTasks != null:
+return searchTasks(_that);case _:
   return orElse();
 
 }
@@ -82,7 +83,7 @@ return clearCache(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FetchTasks value)  fetchTasks,required TResult Function( _AddTask value)  addTask,required TResult Function( _ToggleComplete value)  toggleComplete,required TResult Function( _DeleteTask value)  deleteTask,required TResult Function( _SyncTasks value)  syncTasks,required TResult Function( _ClearCache value)  clearCache,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FetchTasks value)  fetchTasks,required TResult Function( _AddTask value)  addTask,required TResult Function( _ToggleComplete value)  toggleComplete,required TResult Function( _DeleteTask value)  deleteTask,required TResult Function( _SyncTasks value)  syncTasks,required TResult Function( _ClearCache value)  clearCache,required TResult Function( _SearchTasks value)  searchTasks,}){
 final _that = this;
 switch (_that) {
 case _FetchTasks():
@@ -91,7 +92,8 @@ return addTask(_that);case _ToggleComplete():
 return toggleComplete(_that);case _DeleteTask():
 return deleteTask(_that);case _SyncTasks():
 return syncTasks(_that);case _ClearCache():
-return clearCache(_that);case _:
+return clearCache(_that);case _SearchTasks():
+return searchTasks(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -108,7 +110,7 @@ return clearCache(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FetchTasks value)?  fetchTasks,TResult? Function( _AddTask value)?  addTask,TResult? Function( _ToggleComplete value)?  toggleComplete,TResult? Function( _DeleteTask value)?  deleteTask,TResult? Function( _SyncTasks value)?  syncTasks,TResult? Function( _ClearCache value)?  clearCache,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FetchTasks value)?  fetchTasks,TResult? Function( _AddTask value)?  addTask,TResult? Function( _ToggleComplete value)?  toggleComplete,TResult? Function( _DeleteTask value)?  deleteTask,TResult? Function( _SyncTasks value)?  syncTasks,TResult? Function( _ClearCache value)?  clearCache,TResult? Function( _SearchTasks value)?  searchTasks,}){
 final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
@@ -117,7 +119,8 @@ return addTask(_that);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that);case _SyncTasks() when syncTasks != null:
 return syncTasks(_that);case _ClearCache() when clearCache != null:
-return clearCache(_that);case _:
+return clearCache(_that);case _SearchTasks() when searchTasks != null:
+return searchTasks(_that);case _:
   return null;
 
 }
@@ -134,7 +137,7 @@ return clearCache(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchTasks,TResult Function( TaskEntity task)?  addTask,TResult Function( TaskEntity task)?  toggleComplete,TResult Function( int id)?  deleteTask,TResult Function()?  syncTasks,TResult Function()?  clearCache,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchTasks,TResult Function( TaskEntity task)?  addTask,TResult Function( TaskEntity task)?  toggleComplete,TResult Function( int id)?  deleteTask,TResult Function()?  syncTasks,TResult Function()?  clearCache,TResult Function( String query)?  searchTasks,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
 return fetchTasks();case _AddTask() when addTask != null:
@@ -142,7 +145,8 @@ return addTask(_that.task);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that.task);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that.id);case _SyncTasks() when syncTasks != null:
 return syncTasks();case _ClearCache() when clearCache != null:
-return clearCache();case _:
+return clearCache();case _SearchTasks() when searchTasks != null:
+return searchTasks(_that.query);case _:
   return orElse();
 
 }
@@ -160,7 +164,7 @@ return clearCache();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchTasks,required TResult Function( TaskEntity task)  addTask,required TResult Function( TaskEntity task)  toggleComplete,required TResult Function( int id)  deleteTask,required TResult Function()  syncTasks,required TResult Function()  clearCache,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchTasks,required TResult Function( TaskEntity task)  addTask,required TResult Function( TaskEntity task)  toggleComplete,required TResult Function( int id)  deleteTask,required TResult Function()  syncTasks,required TResult Function()  clearCache,required TResult Function( String query)  searchTasks,}) {final _that = this;
 switch (_that) {
 case _FetchTasks():
 return fetchTasks();case _AddTask():
@@ -168,7 +172,8 @@ return addTask(_that.task);case _ToggleComplete():
 return toggleComplete(_that.task);case _DeleteTask():
 return deleteTask(_that.id);case _SyncTasks():
 return syncTasks();case _ClearCache():
-return clearCache();case _:
+return clearCache();case _SearchTasks():
+return searchTasks(_that.query);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -185,7 +190,7 @@ return clearCache();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchTasks,TResult? Function( TaskEntity task)?  addTask,TResult? Function( TaskEntity task)?  toggleComplete,TResult? Function( int id)?  deleteTask,TResult? Function()?  syncTasks,TResult? Function()?  clearCache,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchTasks,TResult? Function( TaskEntity task)?  addTask,TResult? Function( TaskEntity task)?  toggleComplete,TResult? Function( int id)?  deleteTask,TResult? Function()?  syncTasks,TResult? Function()?  clearCache,TResult? Function( String query)?  searchTasks,}) {final _that = this;
 switch (_that) {
 case _FetchTasks() when fetchTasks != null:
 return fetchTasks();case _AddTask() when addTask != null:
@@ -193,7 +198,8 @@ return addTask(_that.task);case _ToggleComplete() when toggleComplete != null:
 return toggleComplete(_that.task);case _DeleteTask() when deleteTask != null:
 return deleteTask(_that.id);case _SyncTasks() when syncTasks != null:
 return syncTasks();case _ClearCache() when clearCache != null:
-return clearCache();case _:
+return clearCache();case _SearchTasks() when searchTasks != null:
+return searchTasks(_that.query);case _:
   return null;
 
 }
@@ -496,6 +502,72 @@ String toString() {
 
 
 /// @nodoc
+
+
+class _SearchTasks implements TaskEvent {
+  const _SearchTasks(this.query);
+  
+
+ final  String query;
+
+/// Create a copy of TaskEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SearchTasksCopyWith<_SearchTasks> get copyWith => __$SearchTasksCopyWithImpl<_SearchTasks>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchTasks&&(identical(other.query, query) || other.query == query));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,query);
+
+@override
+String toString() {
+  return 'TaskEvent.searchTasks(query: $query)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SearchTasksCopyWith<$Res> implements $TaskEventCopyWith<$Res> {
+  factory _$SearchTasksCopyWith(_SearchTasks value, $Res Function(_SearchTasks) _then) = __$SearchTasksCopyWithImpl;
+@useResult
+$Res call({
+ String query
+});
+
+
+
+
+}
+/// @nodoc
+class __$SearchTasksCopyWithImpl<$Res>
+    implements _$SearchTasksCopyWith<$Res> {
+  __$SearchTasksCopyWithImpl(this._self, this._then);
+
+  final _SearchTasks _self;
+  final $Res Function(_SearchTasks) _then;
+
+/// Create a copy of TaskEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? query = null,}) {
+  return _then(_SearchTasks(
+null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$TaskState {
 
 
@@ -612,12 +684,12 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<TaskEntity> tasks)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<TaskEntity> tasks,  String? searchQuery)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Success() when success != null:
-return success(_that.tasks);case _Error() when error != null:
+return success(_that.tasks,_that.searchQuery);case _Error() when error != null:
 return error(_that.message);case _:
   return orElse();
 
@@ -636,12 +708,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<TaskEntity> tasks)  success,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<TaskEntity> tasks,  String? searchQuery)  success,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Loading():
 return loading();case _Success():
-return success(_that.tasks);case _Error():
+return success(_that.tasks,_that.searchQuery);case _Error():
 return error(_that.message);case _:
   throw StateError('Unexpected subclass');
 
@@ -659,12 +731,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<TaskEntity> tasks)?  success,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<TaskEntity> tasks,  String? searchQuery)?  success,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Success() when success != null:
-return success(_that.tasks);case _Error() when error != null:
+return success(_that.tasks,_that.searchQuery);case _Error() when error != null:
 return error(_that.message);case _:
   return null;
 
@@ -741,7 +813,7 @@ String toString() {
 
 
 class _Success implements TaskState {
-  const _Success(final  List<TaskEntity> tasks): _tasks = tasks;
+  const _Success(final  List<TaskEntity> tasks, [this.searchQuery]): _tasks = tasks;
   
 
  final  List<TaskEntity> _tasks;
@@ -751,6 +823,7 @@ class _Success implements TaskState {
   return EqualUnmodifiableListView(_tasks);
 }
 
+ final  String? searchQuery;
 
 /// Create a copy of TaskState
 /// with the given fields replaced by the non-null parameter values.
@@ -762,16 +835,16 @@ _$SuccessCopyWith<_Success> get copyWith => __$SuccessCopyWithImpl<_Success>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&const DeepCollectionEquality().equals(other._tasks, _tasks));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&const DeepCollectionEquality().equals(other._tasks, _tasks)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_tasks));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_tasks),searchQuery);
 
 @override
 String toString() {
-  return 'TaskState.success(tasks: $tasks)';
+  return 'TaskState.success(tasks: $tasks, searchQuery: $searchQuery)';
 }
 
 
@@ -782,7 +855,7 @@ abstract mixin class _$SuccessCopyWith<$Res> implements $TaskStateCopyWith<$Res>
   factory _$SuccessCopyWith(_Success value, $Res Function(_Success) _then) = __$SuccessCopyWithImpl;
 @useResult
 $Res call({
- List<TaskEntity> tasks
+ List<TaskEntity> tasks, String? searchQuery
 });
 
 
@@ -799,10 +872,11 @@ class __$SuccessCopyWithImpl<$Res>
 
 /// Create a copy of TaskState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? tasks = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? tasks = null,Object? searchQuery = freezed,}) {
   return _then(_Success(
 null == tasks ? _self._tasks : tasks // ignore: cast_nullable_to_non_nullable
-as List<TaskEntity>,
+as List<TaskEntity>,freezed == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

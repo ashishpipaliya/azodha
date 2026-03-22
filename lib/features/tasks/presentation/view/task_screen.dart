@@ -24,10 +24,18 @@ class TaskScreen extends StatefulWidget {
 }
 
 class _TaskScreenState extends State<TaskScreen> {
+  final _searchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     context.read<TaskBloc>().add(const TaskEvent.fetchTasks());
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -69,18 +77,45 @@ class _TaskScreenState extends State<TaskScreen> {
                   ],
                 ),
               ),
-              success: (tasks) => RefreshIndicator(
-                onRefresh: () async {
-                  context.read<TaskBloc>().add(const TaskEvent.fetchTasks());
-                },
-                child: ListView.separated(
-                  itemCount: tasks.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    return TaskItemWidget(task: tasks[index]);
-                  },
-                ),
-              ),
+              success: (tasks, searchQuery) {
+                return Column(
+                  children: [
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search tasks...",
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      onChanged: (value) {
+                        context.read<TaskBloc>().add(TaskEvent.searchTasks(value));
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    if (tasks.isEmpty && (searchQuery ?? '').isNotEmpty) ...[
+                      Expanded(child: Center(child: Text("No results found"))),
+                    ] else ...[
+                      Expanded(
+                        child: RefreshIndicator(
+                          onRefresh: () async {
+                            context.read<TaskBloc>().add(const TaskEvent.fetchTasks());
+                            _searchController.clear();
+                          },
+                          child: ListView.separated(
+                            itemCount: tasks.length,
+                            separatorBuilder: (context, index) => const SizedBox(height: 8),
+                            itemBuilder: (context, index) {
+                              return TaskItemWidget(task: tasks[index]);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
             );
           },
         ),

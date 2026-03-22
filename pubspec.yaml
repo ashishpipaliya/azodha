@@ -58,6 +58,9 @@ dependencies:
   # Routing
   go_router: ^17.1.0
   
+  # Stream manipulation
+  stream_transform: ^2.1.1
+  
   # Network connectivity
   internet_connection_checker_plus: ^2.9.1+2
 
